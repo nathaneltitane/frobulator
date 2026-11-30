@@ -894,7 +894,7 @@ unset list_functions_terminal
 # special case markers ─────────────────────────────────────────────────────────
 
 marker_nil=''
-marker_hnt='//'
+marker_hnt='·'
 marker_sep='───────'
 marker_elp='...'
 marker_prc='%'

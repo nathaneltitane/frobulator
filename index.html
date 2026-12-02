@@ -49,7 +49,7 @@
 					"description": "Frobulator is a shell parser and scripting function library for Bash: colorized line markers, prompts, progress, checkpoints, file, network and apt or dnf package helpers in one sourced file.",
 					"applicationCategory": "DeveloperApplication",
 					"operatingSystem": "Linux, Android",
-					"softwareVersion": "2026-11-05-1030",
+					"softwareVersion": "2026-12-02-0939",
 					"license": "https://www.gnu.org/licenses/gpl-3.0.html",
 					"downloadUrl": "https://github.com/nathaneltitane/frobulator",
 					"image": "https://frobulator.app/resources/social/social.png",
@@ -1406,6 +1406,7 @@ frobulator.assess "${requirements[@]}"</code></pre>
 				<article class="command" id="function-escalate" data-group="System">
 					<div class="command-body">
 						<div class="command-head"><h3 class="command-title">frobulator.escalate</h3><span class="command-meta">System</span></div>
+						<p class="command-paragraph">By default, scans the calling script for commands that need root. Pass <code class="command-code">required</code> to skip the scan when the need for root is already known. <code class="command-code">frobulator.assess</code> uses this after the user agrees to install a missing requirement. Interactive shells and native Termux sessions still skip escalation.</p>
 						<p class="command-paragraph">Relaunches the current script as root via <code class="command-code">sudo</code>, preserving the original arguments (read back from the <code class="command-code">self_arguments</code> array set by the <a class="section-link" href="#bootstrap">bootstrap</a> header - spaces, quotes and empty arguments are kept exactly; a plain string from older headers is still word split). If already root, resolves the correct non-root <code class="command-code">USER</code>/<code class="command-code">HOME</code> from <code class="command-code">SUDO_USER</code> instead of re-launching. Before restarting it clears the bootstrap header and its own messages (3 header lines + <code class="command-code">lines_printed_terminal</code>); the restarted run then clears its own header and the sudo password prompt, so only the escalated runtime messages stay on screen.</p>
 
 						<pre class="command-example"><code class="command-example-code">self_arguments=("${@}")
@@ -1478,7 +1479,7 @@ frobulator.escalate</code></pre>
 			<p class="copyright-paragraph">Linux is a registered trademark of Linus Torvalds, who does not sponsor, authorize or endorse this project.</p>
 			<div class="authorship">
 				<a class="avatar" href="https://nathaneltitane.com" aria-label="N Λ T H Λ N E L"><img class="avatar-image" src="resources/avatar/avatar-bird.png" alt="" width="64" height="64"></a>
-				<p class="authorship-paragraph">Version // 2026-11-05-1030<br class="authorship-break">2026 - <a class="authorship-link" href="https://github.com/nathaneltitane">N Λ T H Λ N E L</a> - <a class="authorship-link" href="https://www.linkedin.com/in/nathaneltitane">LinkedIn</a> - <a class="authorship-link" href="https://github.com/nathaneltitane/frobulator/issues">Submit bug reports or feature requests</a></p>
+				<p class="authorship-paragraph">Version // 2026-12-02-0939<br class="authorship-break">2026 - <a class="authorship-link" href="https://github.com/nathaneltitane">N Λ T H Λ N E L</a> - <a class="authorship-link" href="https://www.linkedin.com/in/nathaneltitane">LinkedIn</a> - <a class="authorship-link" href="https://github.com/nathaneltitane/frobulator/issues">Submit bug reports or feature requests</a></p>
 			</div>
 		</div>
 

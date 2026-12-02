@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-11-05-1030"
+update="2026-12-02-0939"
 
 version="${update}"
 
@@ -7456,7 +7456,7 @@ frobulator.assess () {
 
 				if [[ "${reply}" = [yY] ]] || [[ "${reply}" = [yY][eE][sS] ]]
 				then
-					frobulator.escalate
+					frobulator.escalate required
 
 					frobulator.track
 				else
@@ -7492,7 +7492,7 @@ frobulator.assess () {
 # sudo and escalation are for the linux containers run under termux - those keep the normal checks
 
 # usage:      self_arguments=("${@}")
-#             frobulator.escalate
+#             frobulator.escalate [required]
 
 frobulator.escalate () {
 
@@ -7696,7 +7696,11 @@ frobulator.escalate () {
 
 	# determine whether the calling script actually requires root
 
-	if [ -r "${self}" ]
+	if [ "${1:-}" = "required" ]
+	then
+		required_root=true
+
+	elif [ -r "${self}" ]
 	then
 		escalate_scan "${self}"
 

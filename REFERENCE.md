@@ -878,6 +878,8 @@ frobulator.assess "${requirements[@]}"
 
 ### frobulator.escalate
 
+By default, scans the calling script for commands that need root. Pass `required` to skip the scan when the need for root is already known. `frobulator.assess` uses this after the user agrees to install a missing requirement. Interactive shells and native Termux sessions still skip escalation.
+
 Relaunches the current script as root via `sudo`, preserving the original arguments (read back from the `self_arguments` array set by the bootstrap header - spaces, quotes and empty arguments are kept exactly; a plain string from older headers is still word split). If already root, resolves the correct non-root `USER`/`HOME` from `SUDO_USER` instead of re-launching. Before restarting it clears the bootstrap header and its own messages (3 header lines + `lines_printed_terminal`); the restarted run then clears its own header and the sudo password prompt, so only the escalated runtime messages stay on screen.
 
 ```bash

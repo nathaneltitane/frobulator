@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-02-0939"
+update="2026-12-03-2200"
 
 version="${update}"
 
@@ -3498,6 +3498,92 @@ frobulator.bar () {
 
 	return ${status_process}
 
+}
+
+# gauge ────────────────────────────────────────────────────────────────────────
+
+# use to draw a value against its limit as a row of blocks
+# filled blocks in the font color, an empty block pointing at the value, the rest in a light shade
+# no limit - the whole gauge in a dark shade
+# printed without a newline and kept in frobulator_return
+
+# usage:      frobulator.gauge "[value]" "[limit]" "[width]"
+#             frobulator.gauge "${degrees}" "${degrees_critical}" "40"
+
+frobulator.gauge () {
+
+	local value_gauge="${1}"
+	local limit_gauge="${2}"
+	local width_gauge="${3}"
+	local glyph_block="█"
+	local glyph_pointer=" "
+	local color_rest=$'\e[38;2;187;187;187m'
+	local color_none=$'\e[38;2;102;102;102m'
+	local color_reset=$'\e[0m'
+	local pattern_number='^[0-9]+$'
+	local count_filled
+	local index_block
+	local text_gauge=""
+	local text_rest=""
+
+	frobulator_return=()
+
+	if [[ ! "${width_gauge}" =~ ${pattern_number} ]] || [ "${width_gauge}" -eq 0 ]
+	then
+		frobulator_return+=("")
+
+		return
+	fi
+
+	# no limit to measure against
+
+	if [[ ! "${limit_gauge}" =~ ${pattern_number} ]] || [ "${limit_gauge}" -eq 0 ] || [[ ! "${value_gauge}" =~ ${pattern_number} ]]
+	then
+		for (( index_block = 0; index_block < width_gauge; index_block ++ ))
+		do
+			text_rest+="${glyph_block}"
+		done
+
+		text_gauge="${color_none}${text_rest}${color_reset}"
+
+		frobulator_return+=("${text_gauge}")
+
+		echo -n "${text_gauge}"
+
+		return
+	fi
+
+	# a partly reached block counts as filled
+
+	count_filled=$(( ( width_gauge * value_gauge + limit_gauge - 1 ) / limit_gauge ))
+
+	if [ "${count_filled}" -gt "${width_gauge}" ]
+	then
+		count_filled="${width_gauge}"
+	fi
+
+	# the block the value reaches stays empty as its pointer
+
+	for (( index_block = 0; index_block < width_gauge; index_block ++ ))
+	do
+		if [ "${index_block}" -lt $(( count_filled - 1 )) ]
+		then
+			text_gauge+="${glyph_block}"
+
+		elif [ "${index_block}" -eq $(( count_filled - 1 )) ]
+		then
+			text_gauge+="${glyph_pointer}"
+
+		else
+			text_rest+="${glyph_block}"
+		fi
+	done
+
+	text_gauge+="${color_rest}${text_rest}${color_reset}"
+
+	frobulator_return+=("${text_gauge}")
+
+	echo -n "${text_gauge}"
 }
 
 # temporary ────────────────────────────────────────────────────────────────────

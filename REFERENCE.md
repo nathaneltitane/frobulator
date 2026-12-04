@@ -280,6 +280,14 @@ frobulator.[color] "[string]" "[string]" "[span character]"
 | `frobulator.aqua` | `frobulator.aqua "Highlighted" "[ value ]"` |
 | `frobulator.teal` | `frobulator.teal "Highlighted" "[ value ]"` |
 
+### monochrome colors
+
+Sixteen greys from `#000000` to `#ffffff` in steps of `#111111`, as full color sequences named `monochrome_00`, `monochrome_11` … `monochrome_ff`. Like the palette colors they are empty when output is not a terminal; end colored text with `${reset}`.
+
+```bash
+echo "${monochrome_bb}light grey${reset} and ${monochrome_66}dark grey${reset}"
+```
+
 ### frobulator.palette
 
 Adds a named color to the palette at run time from a 256-color code (`0` to `255`). The name is then accepted wherever a palette color name is - the optional color of `frobulator.num` and `frobulator.sep`, and the critter. Like the built-in colors, the sequence is set only when output is a terminal (via `tput`, or ANSI without it) and is empty otherwise. Adding an existing name updates its color.
@@ -394,7 +402,7 @@ frobulator.bar rsync -av source/ destination/
 
 ### frobulator.gauge
 
-Draws a value against its limit as a row of `█` blocks, `[width]` columns wide: filled blocks in the font color, an empty block pointing at the value, the rest in `#bbbbbb`. A partly reached block counts as filled. With no limit (empty, zero or not a number) the whole gauge is `#666666`. Prints without a newline and keeps the text in `frobulator_return[0]`.
+Draws a value against its limit as a row of `█` blocks, `[width]` columns wide: filled blocks in the font color, an empty block pointing at the value, the rest in `monochrome_bb`. A partly reached block counts as filled. With no limit (empty, zero or not a number) the whole gauge is `monochrome_66`. Prints without a newline and keeps the text in `frobulator_return[0]`.
 
 ```bash
 frobulator.gauge "${degrees}" "${degrees_critical}" "40"

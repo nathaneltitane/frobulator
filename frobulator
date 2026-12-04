@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-03-2200"
+update="2026-12-03-2215"
 
 version="${update}"
 
@@ -860,6 +860,43 @@ then
 
 	reset=''
 fi
+
+# monochromatic selection - #000000 to #ffffff in steps of #111111 - full color sequences
+# named monochrome_00 to monochrome_ff - empty without a terminal
+
+list_monochrome=(
+	00
+	11
+	22
+	33
+	44
+	55
+	66
+	77
+	88
+	99
+	aa
+	bb
+	cc
+	dd
+	ee
+	ff
+)
+
+format_monochrome='\e[38;2;%d;%d;%dm'
+prefix_monochrome="monochrome_"
+
+for level_monochrome in "${list_monochrome[@]}"
+do
+	if [[ -t 1 ]]
+	then
+		printf -v "${prefix_monochrome}${level_monochrome}" "${format_monochrome}" "0x${level_monochrome}" "0x${level_monochrome}" "0x${level_monochrome}"
+	else
+		printf -v "${prefix_monochrome}${level_monochrome}" '%s' ""
+	fi
+done
+
+unset level_monochrome
 
 # no terminal: helpers as no-ops
 
@@ -3517,9 +3554,9 @@ frobulator.gauge () {
 	local width_gauge="${3}"
 	local glyph_block="█"
 	local glyph_pointer=" "
-	local color_rest=$'\e[38;2;187;187;187m'
-	local color_none=$'\e[38;2;102;102;102m'
-	local color_reset=$'\e[0m'
+	local color_rest="${monochrome_bb}"
+	local color_none="${monochrome_66}"
+	local color_reset="${reset}"
 	local pattern_number='^[0-9]+$'
 	local count_filled
 	local index_block

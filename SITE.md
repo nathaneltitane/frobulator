@@ -106,15 +106,15 @@ frobulator.inf "${prompt_arguments[@]}"
 
 ## Colors
 
-[//]: # (colors | emerald | COLORS // @COLORS@ NAMED 256 COLOR CODES)
+[//]: # (colors | emerald | COLORS // @COLORS@ NAMED COLORS)
 
-Every palette color has its own line command, and its name is accepted wherever a color is: numbered steps, separators and the critter. Colors are set only when output is a terminal - through `tput`, or ANSI sequences without it - and stay empty otherwise.
+Every palette color has its own line command, and its name is accepted wherever a color is: numbered steps, separators and the critter. Sixteen monochrome colors run from `#000000` to `#ffffff` in steps of `#111111`. Colors are set only when output is a terminal - through `tput`, or ANSI sequences without it - and stay empty otherwise.
 
 [//]: # (include swatches)
 
 ### Add your own
 
-`frobulator.palette` adds a named color at run time from a 256 color code. Adding an existing name updates its color. The colors shown here follow a dark terminal theme, with the darkest codes lifted for reading: your terminal decides how they look.
+`frobulator.palette` adds a named color at run time from a 256 color code or a `#rrggbb` full color. Adding an existing name updates its color. The colors shown here follow a dark terminal theme, with the darkest codes lifted for reading: your terminal decides how they look.
 
 ```
 frobulator.palette cornflower 68

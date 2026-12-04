@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-03-2215"
+update="2026-12-03-2245"
 
 version="${update}"
 
@@ -570,6 +570,23 @@ colors_selection=(
 
 	aqua="6"
 	teal="30"
+
+	monochrome_00="#000000"
+	monochrome_11="#111111"
+	monochrome_22="#222222"
+	monochrome_33="#333333"
+	monochrome_44="#444444"
+	monochrome_55="#555555"
+	monochrome_66="#666666"
+	monochrome_77="#777777"
+	monochrome_88="#888888"
+	monochrome_99="#999999"
+	monochrome_aa="#aaaaaa"
+	monochrome_bb="#bbbbbb"
+	monochrome_cc="#cccccc"
+	monochrome_dd="#dddddd"
+	monochrome_ee="#eeeeee"
+	monochrome_ff="#ffffff"
 )
 
 # terminal capability tool - empty if absent: colors fall back to ansi sequences
@@ -861,42 +878,29 @@ then
 	reset=''
 fi
 
-# monochromatic selection - #000000 to #ffffff in steps of #111111 - full color sequences
-# named monochrome_00 to monochrome_ff - empty without a terminal
+# full colors - palette entries given as #rrggbb - empty without a terminal
 
-list_monochrome=(
-	00
-	11
-	22
-	33
-	44
-	55
-	66
-	77
-	88
-	99
-	aa
-	bb
-	cc
-	dd
-	ee
-	ff
-)
+pattern_color_full='^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$'
+format_color_full='\e[38;2;%d;%d;%dm'
 
-format_monochrome='\e[38;2;%d;%d;%dm'
-prefix_monochrome="monochrome_"
-
-for level_monochrome in "${list_monochrome[@]}"
+for entry_selection in "${colors_selection[@]}"
 do
+	IFS='=' read -r name_color value_color <<< "${entry_selection}"
+
+	if [[ ! "${value_color}" =~ ${pattern_color_full} ]]
+	then
+		continue
+	fi
+
 	if [[ -t 1 ]]
 	then
-		printf -v "${prefix_monochrome}${level_monochrome}" "${format_monochrome}" "0x${level_monochrome}" "0x${level_monochrome}" "0x${level_monochrome}"
+		printf -v "${name_color}" "${format_color_full}" "0x${BASH_REMATCH[1]}" "0x${BASH_REMATCH[2]}" "0x${BASH_REMATCH[3]}"
 	else
-		printf -v "${prefix_monochrome}${level_monochrome}" '%s' ""
+		printf -v "${name_color}" '%s' ""
 	fi
 done
 
-unset level_monochrome
+unset entry_selection
 
 # no terminal: helpers as no-ops
 
@@ -1392,7 +1396,7 @@ frobulator.brk () {
 # accepted wherever a palette color name is - num - sep - critter
 # terminal output only - empty otherwise - as the built in colors
 
-# usage:      frobulator.palette [name] [color code 0 to 255]
+# usage:      frobulator.palette [name] [color code 0 to 255 or #rrggbb]
 
 frobulator.palette () {
 
@@ -1400,7 +1404,7 @@ frobulator.palette () {
 	local name_color="${1}"
 	local value_color="${2}"
 
-	if [[ ! "${name_color}" =~ ^[a-z][a-z_]*$ ]] || [[ ! "${value_color}" =~ ^[0-9]{1,3}$ ]] || [ "${value_color}" -gt 255 ]
+	if [[ ! "${name_color}" =~ ^[a-z][a-z0-9_]*$ ]] || { [[ ! "${value_color}" =~ ^[0-9]{1,3}$ ]] && [[ ! "${value_color}" =~ ${pattern_color_full} ]]; } || { [[ "${value_color}" =~ ^[0-9]+$ ]] && [ "${value_color}" -gt 255 ]; }
 	then
 		frobulator.err "Invalid palette color" "[ ${name_color} // ${value_color} ]"
 
@@ -1414,9 +1418,13 @@ frobulator.palette () {
 		colors_selection+=("${name_color}=${value_color}")
 	fi
 
-	# color sequence - tput or ansi - empty without a terminal
+	# color sequence - full color, tput or ansi - empty without a terminal
 
-	if [[ -t 1 ]] && [ -n "$(command -v tput)" ]
+	if [[ -t 1 ]] && [[ "${value_color}" =~ ${pattern_color_full} ]]
+	then
+		printf -v "${name_color}" "${format_color_full}" "0x${BASH_REMATCH[1]}" "0x${BASH_REMATCH[2]}" "0x${BASH_REMATCH[3]}"
+
+	elif [[ -t 1 ]] && [ -n "$(command -v tput)" ]
 	then
 		printf -v "${name_color}" '%s' "$(tput setaf "${value_color}")"
 
@@ -1650,6 +1658,182 @@ frobulator.teal () {
 	prompt="${prompt_string[@]}"
 
 	echo -e "${teal}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_00 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_00}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_11 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_11}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_22 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_22}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_33 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_33}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_44 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_44}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_55 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_55}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_66 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_66}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_77 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_77}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_88 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_88}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_99 () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_99}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_aa () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_aa}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_bb () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_bb}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_cc () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_cc}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_dd () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_dd}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_ee () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_ee}${prompt}${reset}"
+
+	frobulator.brk
+}
+
+frobulator.monochrome_ff () {
+
+	frobulator.pmt "${@}"
+
+	prompt="${prompt_string[@]}"
+
+	echo -e "${monochrome_ff}${prompt}${reset}"
 
 	frobulator.brk
 }

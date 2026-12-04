@@ -279,18 +279,28 @@ frobulator.[color] "[string]" "[string]" "[span character]"
 | `frobulator.pink` | `frobulator.pink "Highlighted" "[ value ]"` |
 | `frobulator.aqua` | `frobulator.aqua "Highlighted" "[ value ]"` |
 | `frobulator.teal` | `frobulator.teal "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_00` | `frobulator.monochrome_00 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_11` | `frobulator.monochrome_11 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_22` | `frobulator.monochrome_22 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_33` | `frobulator.monochrome_33 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_44` | `frobulator.monochrome_44 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_55` | `frobulator.monochrome_55 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_66` | `frobulator.monochrome_66 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_77` | `frobulator.monochrome_77 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_88` | `frobulator.monochrome_88 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_99` | `frobulator.monochrome_99 "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_aa` | `frobulator.monochrome_aa "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_bb` | `frobulator.monochrome_bb "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_cc` | `frobulator.monochrome_cc "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_dd` | `frobulator.monochrome_dd "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_ee` | `frobulator.monochrome_ee "Highlighted" "[ value ]"` |
+| `frobulator.monochrome_ff` | `frobulator.monochrome_ff "Highlighted" "[ value ]"` |
 
-### monochrome colors
-
-Sixteen greys from `#000000` to `#ffffff` in steps of `#111111`, as full color sequences named `monochrome_00`, `monochrome_11` … `monochrome_ff`. Like the palette colors they are empty when output is not a terminal; end colored text with `${reset}`.
-
-```bash
-echo "${monochrome_bb}light grey${reset} and ${monochrome_66}dark grey${reset}"
-```
+The sixteen `monochrome_00` to `monochrome_ff` colors run from `#000000` to `#ffffff` in steps of `#111111`, as full color sequences.
 
 ### frobulator.palette
 
-Adds a named color to the palette at run time from a 256-color code (`0` to `255`). The name is then accepted wherever a palette color name is - the optional color of `frobulator.num` and `frobulator.sep`, and the critter. Like the built-in colors, the sequence is set only when output is a terminal (via `tput`, or ANSI without it) and is empty otherwise. Adding an existing name updates its color.
+Adds a named color to the palette at run time from a 256-color code (`0` to `255`) or a full color (`#rrggbb`). The name is then accepted wherever a palette color name is - the optional color of `frobulator.num` and `frobulator.sep`, and the critter. Like the built-in colors, the sequence is set only when output is a terminal (via `tput`, or ANSI without it) and is empty otherwise. Adding an existing name updates its color.
 
 ```bash
 frobulator.palette cornflower 68

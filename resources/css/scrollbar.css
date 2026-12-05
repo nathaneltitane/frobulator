@@ -21,6 +21,16 @@
 	margin: 20px 0px 20px 0px;
 }
 
+/* code block scrollbar inset, sideways */
+
+:where(
+	.code-block,
+	.diagram,
+	.command-example
+)::-webkit-scrollbar-track:horizontal {
+	margin: 0px 20px 0px 20px;
+}
+
 /* scrollbar handle */
 
 ::-webkit-scrollbar-thumb {

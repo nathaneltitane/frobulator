@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-10-1133"
+update="2026-12-10-1135"
 
 version="${update}"
 
@@ -263,8 +263,15 @@ fi
 
 # detection variables are not kept in the shell
 
-unset manager_package_apt manager_package_dnf manager_package_yum manager_package_pip manager_package_pipx
-unset file_release_os family_distribution key_release value_release
+unset manager_package_apt
+unset manager_package_dnf
+unset manager_package_yum
+unset manager_package_pip
+unset manager_package_pipx
+unset file_release_os
+unset family_distribution
+unset key_release
+unset value_release
 
 # character encoding / expansion capabilities for embedded document writes
 
@@ -963,7 +970,11 @@ do
 	printf -v "${frobulator_name_marker}" '%s' "${frobulator_text_repeat// /${!frobulator_name_marker}}"
 done
 
-unset frobulator_list_repeat frobulator_item_repeat frobulator_name_marker frobulator_count_repeat frobulator_text_repeat
+unset frobulator_list_repeat
+unset frobulator_item_repeat
+unset frobulator_name_marker
+unset frobulator_count_repeat
+unset frobulator_text_repeat
 
 # protocol markers ─────────────────────────────────────────────────────────────
 

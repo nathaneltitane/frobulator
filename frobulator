@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-10-1119"
+update="2026-12-10-1133"
 
 version="${update}"
 
@@ -934,27 +934,36 @@ unset list_functions_terminal
 
 # special case markers ─────────────────────────────────────────────────────────
 
-frobulator_length_separator=7
-frobulator_length_tab=4
-frobulator_character_line='─'
-
 marker_nil=''
 marker_hnt='·'
+marker_sep='─'
 marker_elp='...'
 marker_prc='%'
 marker_spc=' '
-
-# separator and tab built from their lengths
-
-printf -v marker_sep '%*s' "${frobulator_length_separator}" ''
-marker_sep="${marker_sep// /${frobulator_character_line}}"
-
-printf -v marker_tab '%*s' "${frobulator_length_tab}" ''
-
+marker_tab=' '
 marker_brl='['
 marker_brr=']'
 marker_cln=':'
 marker_sls='//'
+
+# markers repeated to a count: name and count
+
+frobulator_list_repeat=(
+	marker_sep:7
+	marker_tab:4
+)
+
+for frobulator_item_repeat in "${frobulator_list_repeat[@]}"
+do
+	frobulator_name_marker="${frobulator_item_repeat%%"${marker_cln}"*}"
+	frobulator_count_repeat="${frobulator_item_repeat##*"${marker_cln}"}"
+
+	printf -v frobulator_text_repeat '%*s' "${frobulator_count_repeat}" ''
+
+	printf -v "${frobulator_name_marker}" '%s' "${frobulator_text_repeat// /${!frobulator_name_marker}}"
+done
+
+unset frobulator_list_repeat frobulator_item_repeat frobulator_name_marker frobulator_count_repeat frobulator_text_repeat
 
 # protocol markers ─────────────────────────────────────────────────────────────
 

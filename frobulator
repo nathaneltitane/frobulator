@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-03-2245"
+update="2026-12-10-1119"
 
 version="${update}"
 
@@ -69,7 +69,7 @@ then
 				echo
 				echo -e "-h, --help         Show [h]elp and usage information."
 				echo
-				echo -e "'${script}'        [ Version // ${version} ]"
+				echo -e "'${script}'        [ Version${marker_spc}${marker_hnt}${marker_spc}${version} ]"
 				echo
 
 				exit
@@ -934,25 +934,36 @@ unset list_functions_terminal
 
 # special case markers ─────────────────────────────────────────────────────────
 
+frobulator_length_separator=7
+frobulator_length_tab=4
+frobulator_character_line='─'
+
 marker_nil=''
 marker_hnt='·'
-marker_sep='───────'
 marker_elp='...'
 marker_prc='%'
 marker_spc=' '
-marker_tab='    '
+
+# separator and tab built from their lengths
+
+printf -v marker_sep '%*s' "${frobulator_length_separator}" ''
+marker_sep="${marker_sep// /${frobulator_character_line}}"
+
+printf -v marker_tab '%*s' "${frobulator_length_tab}" ''
+
 marker_brl='['
 marker_brr=']'
 marker_cln=':'
+marker_sls='//'
 
 # protocol markers ─────────────────────────────────────────────────────────────
 
-marker_htp="http${marker_cln}${marker_hnt}"
-marker_hts="https${marker_cln}${marker_hnt}"
-marker_ftp="ftp${marker_cln}${marker_hnt}"
-marker_fts="ftps${marker_cln}${marker_hnt}"
-marker_fil="file${marker_cln}${marker_hnt}"
-marker_ssh="ssh${marker_cln}${marker_hnt}"
+marker_htp="http${marker_cln}${marker_sls}"
+marker_hts="https${marker_cln}${marker_sls}"
+marker_ftp="ftp${marker_cln}${marker_sls}"
+marker_fts="ftps${marker_cln}${marker_sls}"
+marker_fil="file${marker_cln}${marker_sls}"
+marker_ssh="ssh${marker_cln}${marker_sls}"
 
 # line markers ─────────────────────────────────────────────────────────────────
 
@@ -1406,7 +1417,7 @@ frobulator.palette () {
 
 	if [[ ! "${name_color}" =~ ^[a-z][a-z0-9_]*$ ]] || { [[ ! "${value_color}" =~ ^[0-9]{1,3}$ ]] && [[ ! "${value_color}" =~ ${pattern_color_full} ]]; } || { [[ "${value_color}" =~ ^[0-9]+$ ]] && [ "${value_color}" -gt 255 ]; }
 	then
-		frobulator.err "Invalid palette color" "[ ${name_color} // ${value_color} ]"
+		frobulator.err "Invalid palette color" "[ ${name_color}${marker_spc}${marker_hnt}${marker_spc}${value_color} ]"
 
 		return 1
 	fi
@@ -5963,7 +5974,7 @@ frobulator.repository () {
 
 	if [ "${#frobulator_return[@]}" -eq 0 ]
 	then
-		frobulator.err "Repository listing empty" "[ ${name_repository} // ${prefix_repository:-all} ]"
+		frobulator.err "Repository listing empty" "[ ${name_repository}${marker_spc}${marker_hnt}${marker_spc}${prefix_repository:-all} ]"
 
 		return 1
 	fi

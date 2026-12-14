@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-10-1135"
+update="2026-12-14-1523"
 
 version="${update}"
 
@@ -1272,7 +1272,7 @@ frobulator.pmt () {
 
 		if [ "${limit_end}" -gt 0 ] && [ "${length_end}" -gt "${limit_end}" ]
 		then
-			# keep hint tail intact: [ 'name' // value ] truncates the name only
+			# keep hint tail intact: [ 'name' marker_hnt value ] truncates the name only
 			# closing quote of the name stays with the tail
 
 			unset segment_end_tail

@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-14-1523"
+update="2026-12-19-1105"
 
 version="${update}"
 
@@ -1031,10 +1031,10 @@ unset entry_marker
 unset format_marker
 unset list_markers_line
 
-# language model marker - three cells inside the brackets - frames for animated redraws
+# heads-up display marker - three cells inside the brackets - frames for animated redraws
 #   working: wave flowing through the cells - waiting: bar sliding back and forth over a row of dots
 
-list_ticker_llm_work=(
+list_ticker_hud_work=(
 	'⣀⣤⣶'
 	'⣤⣶⣿'
 	'⣶⣿⣶'
@@ -1043,7 +1043,7 @@ list_ticker_llm_work=(
 	'⣤⣀⣤'
 )
 
-list_ticker_llm_wait=(
+list_ticker_hud_wait=(
 	'⣇⣀⣀'
 	'⣸⣀⣀'
 	'⣀⣇⣀'
@@ -1056,7 +1056,7 @@ list_ticker_llm_wait=(
 	'⣸⣀⣀'
 )
 
-marker_llm="${marker_brl}${marker_spc}${list_ticker_llm_wait[0]}${marker_spc}${marker_brr}"
+marker_hud="${marker_brl}${marker_spc}${list_ticker_hud_wait[0]}${marker_spc}${marker_brr}"
 
 # blank marker of line marker width
 
@@ -1926,9 +1926,9 @@ frobulator.inf () {
 	return "${status}"
 }
 
-# language model line marker ───────────────────────────────────────────────────
+# heads-up display line marker ─────────────────────────────────────────────────
 
-frobulator.llm () {
+frobulator.hud () {
 
 	local status=0
 
@@ -1936,7 +1936,7 @@ frobulator.llm () {
 
 	prompt="${prompt_string[@]}"
 
-	echo -e "${lavender}${marker_llm}${marker_spc}${prompt}${reset}"
+	echo -e "${lavender}${marker_hud}${marker_spc}${prompt}${reset}"
 
 	entry_color=("${lavender}")
 

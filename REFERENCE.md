@@ -15,7 +15,7 @@ Short names for the functions used most: prompt formatting and line markers. Eac
 | `frobulator.ind` | index line - carry-over: without color |
 | `frobulator.nil` | empty (nil) line |
 | `frobulator.inf` | information |
-| `frobulator.llm` | large language model |
+| `frobulator.hud` | heads-up display |
 | `frobulator.wrn` | warning |
 | `frobulator.msg` | message |
 | `frobulator.add` | add |
@@ -217,18 +217,18 @@ frobulator.ntf heavy split err "Failure" "Could not reach the update server."
 frobulator.ntf wrn "Disclaimer" inf "This action is permanent."
 ```
 
-### frobulator.llm
+### frobulator.hud
 
-[ l ] arge [ l ] anguage [ m ] odel:
+[ h ] eads- [ u ] p [ d ] isplay:
 
-Prints a lavender line for a language model, like `frobulator.inf`, with a three-cell braille marker. The marker frames are kept for scripts that redraw the marker in place: `list_ticker_llm_work` is a wave flowing through the cells while the model works, and `list_ticker_llm_wait` is a bar sliding back and forth over a row of dots while it waits. `marker_llm` is the first waiting frame.
+Prints a lavender heads-up display line, like `frobulator.inf`, with a three-cell braille marker. The marker frames are kept for scripts that redraw the marker in place: `list_ticker_hud_work` is a wave flowing through the cells while work runs, and `list_ticker_hud_wait` is a bar sliding back and forth over a row of dots while it waits. `marker_hud` is the first waiting frame.
 
 ```bash
-frobulator.llm "Chatting with model" "[ ada // 20 GB ]"
+frobulator.hud "Chatting with model" "[ ada // 20 GB ]"
 ```
 
 ```bash
-printf '\e7\e[1;1H%s[ %s ]%s\e8' "${lavender}" "${list_ticker_llm_work[2]}" "${reset}"
+printf '\e7\e[1;1H%s[ %s ]%s\e8' "${lavender}" "${list_ticker_hud_work[2]}" "${reset}"
 ```
 
 ## prompt formatting
@@ -1006,7 +1006,7 @@ frobulator.pmt
 frobulator.brk
 frobulator.nil
 frobulator.inf
-frobulator.llm
+frobulator.hud
 frobulator.wrn
 frobulator.msg
 frobulator.add

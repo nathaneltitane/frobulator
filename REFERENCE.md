@@ -221,7 +221,7 @@ frobulator.ntf wrn "Disclaimer" inf "This action is permanent."
 
 [ h ] eads- [ u ] p [ d ] isplay:
 
-Prints a lavender heads-up display line, like `frobulator.inf`, with a three-cell braille marker. The marker frames are kept for scripts that redraw the marker in place: `list_ticker_hud_work` is a wave flowing through the cells while work runs, and `list_ticker_hud_wait` is a bar sliding back and forth over a row of dots while it waits. `marker_hud` is the first waiting frame.
+Prints a lavender heads-up display line, like `frobulator.inf`, with a three-cell braille marker. The marker frames are kept for scripts that redraw the marker in place: `list_ticker_hud_work` holds the six dot columns while work runs, each a continuous bar standing on the floor, their heights walking at random with a new walk on every load, `list_bars_hud` the sixteen bars by left and right height, and `list_ticker_hud_wait` is a bar sliding back and forth over a row of dots while it waits. `marker_hud` is the first waiting frame.
 
 ```bash
 frobulator.hud "Chatting with model" "[ ada // 20 GB ]"

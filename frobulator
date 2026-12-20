@@ -1032,16 +1032,58 @@ unset format_marker
 unset list_markers_line
 
 # heads-up display marker - three cells inside the brackets - frames for animated redraws
-#   working: wave flowing through the cells - waiting: bar sliding back and forth over a row of dots
+#   working: six dot columns, each a continuous bar standing on the floor, heights walking at random, a new walk on every load
+#   waiting: bar sliding back and forth over a row of dots
 
-list_ticker_hud_work=(
-	'⣀⣤⣶'
-	'⣤⣶⣿'
-	'⣶⣿⣶'
-	'⣿⣶⣤'
-	'⣶⣤⣀'
-	'⣤⣀⣤'
+# continuous bars by height, left column height then right column height, 1 to 4 dots each
+
+list_bars_hud=(
+	'⣀' '⣠' '⣰' '⣸'
+	'⣄' '⣤' '⣴' '⣼'
+	'⣆' '⣦' '⣶' '⣾'
+	'⣇' '⣧' '⣷' '⣿'
 )
+
+count_frames_hud_work=24
+count_columns_hud=6
+height_bar_hud_maximum=4
+
+list_ticker_hud_work=()
+list_heights_hud=()
+
+for (( index_column_hud = 0; index_column_hud < count_columns_hud; index_column_hud++ ))
+do
+	list_heights_hud+=( $(( RANDOM % height_bar_hud_maximum + 1 )) )
+done
+
+for (( index_frame_hud = 0; index_frame_hud < count_frames_hud_work; index_frame_hud++ ))
+do
+	frame_hud=""
+
+	for (( index_column_hud = 0; index_column_hud < count_columns_hud; index_column_hud += 2 ))
+	do
+		frame_hud+="${list_bars_hud[(list_heights_hud[index_column_hud] - 1) * height_bar_hud_maximum + list_heights_hud[index_column_hud + 1] - 1]}"
+	done
+
+	list_ticker_hud_work+=( "${frame_hud}" )
+
+	# each column steps one dot up, one down or stays, kept between the floor and the top
+
+	for (( index_column_hud = 0; index_column_hud < count_columns_hud; index_column_hud++ ))
+	do
+		height_bar_hud=$(( list_heights_hud[index_column_hud] + RANDOM % 3 - 1 ))
+		height_bar_hud=$(( height_bar_hud < 1 ? 1 : height_bar_hud > height_bar_hud_maximum ? height_bar_hud_maximum : height_bar_hud ))
+		list_heights_hud[index_column_hud]="${height_bar_hud}"
+	done
+done
+
+unset index_column_hud
+unset index_frame_hud
+unset frame_hud
+unset height_bar_hud
+unset list_heights_hud
+unset count_frames_hud_work
+unset count_columns_hud
 
 list_ticker_hud_wait=(
 	'⣇⣀⣀'

@@ -507,6 +507,20 @@ build () {
 }
 ```
 
+### frobulator.items
+
+Reads the item arguments of a function into `frobulator_items`. A single argument that names an indexed array stands for the items of that array, so callers pass an array by its name; any other arguments are the items themselves. Every function that takes `"[array]"` reads its items through it.
+
+```bash
+list=( adb fastboot )
+frobulator.delete "${directory_android}" list
+```
+
+```bash
+frobulator.items "${@:2}"
+list=("${frobulator_items[@]}")
+```
+
 ### frobulator.result
 
 Evaluates every status recorded by `frobulator.complete` since the last call, reports overall success or a failure count (pointing at the log directory on failure: `${HOME}/.local/var/log/`, or `${PREFIX}/var/log/` for a system-context run - the same directory `frobulator.silence log` writes to), then clears the recorded checkpoint/status collections. Use in tandem with `frobulator.complete`.
@@ -569,7 +583,7 @@ frobulator.keep "${HOME}/Downloads" "important.zip"
 
 ### frobulator.delete
 
-Deletes selected item(s) from a directory. A single argument is treated as an item relative to `${PWD}` (unlike `frobulator.directory`, it does **not** auto-split a `/`-containing single argument into path + item — pass the base path and item separately, or use `dirname`/`basename`, when deleting an absolute path). Two arguments treat the first as the base path and the second as the item or array of items. Warns instead of silently succeeding when the resolved target doesn't exist.
+Deletes selected item(s) from a directory. A single argument is treated as an item relative to `${PWD}` (unlike `frobulator.directory`, it does **not** auto-split a `/`-containing single argument into path + item — pass the base path and item separately, or use `dirname`/`basename`, when deleting an absolute path). With two or more arguments the first is the base path and the rest are the items, or the name of an array of items. Warns instead of silently succeeding when the resolved target doesn't exist.
 
 ```bash
 frobulator.delete "${temporary_directory}" "old-file.tmp"
@@ -582,7 +596,7 @@ frobulator.delete "${directory_android}" list
 
 ### frobulator.trash
 
-Moves selected item(s) from a directory to the trash with `gio trash`, restorable from the file manager. A single argument is an item in `${PWD}`; otherwise the first argument is the base path and the rest are items. Warns when an item doesn't exist and reports an error when the trash fails.
+Moves selected item(s) from a directory to the trash with `gio trash`, restorable from the file manager. Takes the same arguments as `frobulator.delete`. Warns when an item doesn't exist and reports an error when the trash fails.
 
 ```bash
 frobulator.trash "${temporary_directory}" "old-file.tmp"
@@ -590,7 +604,7 @@ frobulator.trash "${temporary_directory}" "old-file.tmp"
 
 ```bash
 list=( adb fastboot )
-frobulator.trash "${directory_android}" "${list[@]}"
+frobulator.trash "${directory_android}" list
 ```
 
 ### frobulator.copy
@@ -1086,6 +1100,7 @@ frobulator.complete
 frobulator.halt
 frobulator.fail
 frobulator.track
+frobulator.items
 frobulator.result
 frobulator.ownership
 frobulator.permissions

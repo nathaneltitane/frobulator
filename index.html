@@ -49,7 +49,7 @@
 					"description": "Frobulator is a shell parser and scripting function library for Bash: colorized line markers, prompts, progress, checkpoints, file, network and apt or dnf package helpers in one sourced file.",
 					"applicationCategory": "DeveloperApplication",
 					"operatingSystem": "Linux, Android",
-					"softwareVersion": "2026-12-26-1326",
+					"softwareVersion": "2026-12-26-1348",
 					"license": "https://www.gnu.org/licenses/gpl-3.0.html",
 					"downloadUrl": "https://github.com/nathaneltitane/frobulator",
 					"image": "https://frobulator.app/resources/social/social.png",
@@ -543,7 +543,7 @@ frobulator.permissions private readonly "${HOME}/.ssh/id_ed25519"</code></pre>
 				<h2 class="section-title">FUNCTIONS // EVERY COMMAND AND EXAMPLE</h2>
 			</header>
 
-			<p class="lead">All 114 Frobulator functions with their arguments and examples. Search them, or pick a group.</p>
+			<p class="lead">All 115 Frobulator functions with their arguments and examples. Search them, or pick a group.</p>
 
 			<div class="search-tools">
 				<input id="search" class="search-input" type="search" placeholder="Search functions" aria-label="Search functions">
@@ -1063,6 +1063,19 @@ frobulator.halt</code></pre>
 					</div>
 				</article>
 
+				<article class="command" id="function-items" data-group="Progress">
+					<div class="command-body">
+						<div class="command-head"><h3 class="command-title">frobulator.items</h3><span class="command-meta">Progress</span></div>
+						<p class="command-paragraph">Reads the item arguments of a function into <code class="command-code">frobulator_items</code>. A single argument that names an indexed array stands for the items of that array, so callers pass an array by its name; any other arguments are the items themselves. Every function that takes <code class="command-code">"[array]"</code> reads its items through it.</p>
+
+						<pre class="command-example"><code class="command-example-code">list=( adb fastboot )
+frobulator.delete "${directory_android}" list</code></pre>
+
+						<pre class="command-example"><code class="command-example-code">frobulator.items "${@:2}"
+list=("${frobulator_items[@]}")</code></pre>
+					</div>
+				</article>
+
 				<article class="command" id="function-result" data-group="Progress">
 					<div class="command-body">
 						<div class="command-head"><h3 class="command-title">frobulator.result</h3><span class="command-meta">Progress</span></div>
@@ -1119,7 +1132,7 @@ directory_models="${directory_script}"/../models</code></pre>
 				<article class="command" id="function-delete" data-group="Files">
 					<div class="command-body">
 						<div class="command-head"><h3 class="command-title">frobulator.delete</h3><span class="command-meta">Files</span></div>
-						<p class="command-paragraph">Deletes selected item(s) from a directory. A single argument is treated as an item relative to <code class="command-code">${PWD}</code> (unlike <code class="command-code">frobulator.directory</code>, it does <b class="command-strong">not</b> auto-split a <code class="command-code">/</code>-containing single argument into path + item — pass the base path and item separately, or use <code class="command-code">dirname</code>/<code class="command-code">basename</code>, when deleting an absolute path). Two arguments treat the first as the base path and the second as the item or array of items. Warns instead of silently succeeding when the resolved target doesn't exist.</p>
+						<p class="command-paragraph">Deletes selected item(s) from a directory. A single argument is treated as an item relative to <code class="command-code">${PWD}</code> (unlike <code class="command-code">frobulator.directory</code>, it does <b class="command-strong">not</b> auto-split a <code class="command-code">/</code>-containing single argument into path + item — pass the base path and item separately, or use <code class="command-code">dirname</code>/<code class="command-code">basename</code>, when deleting an absolute path). With two or more arguments the first is the base path and the rest are the items, or the name of an array of items. Warns instead of silently succeeding when the resolved target doesn't exist.</p>
 						<pre class="command-example"><code class="command-example-code">frobulator.delete "${temporary_directory}" "old-file.tmp"</code></pre>
 
 						<pre class="command-example"><code class="command-example-code">list=( adb fastboot )
@@ -1130,11 +1143,11 @@ frobulator.delete "${directory_android}" list</code></pre>
 				<article class="command" id="function-trash" data-group="Files">
 					<div class="command-body">
 						<div class="command-head"><h3 class="command-title">frobulator.trash</h3><span class="command-meta">Files</span></div>
-						<p class="command-paragraph">Moves selected item(s) from a directory to the trash with <code class="command-code">gio trash</code>, restorable from the file manager. A single argument is an item in <code class="command-code">${PWD}</code>; otherwise the first argument is the base path and the rest are items. Warns when an item doesn't exist and reports an error when the trash fails.</p>
+						<p class="command-paragraph">Moves selected item(s) from a directory to the trash with <code class="command-code">gio trash</code>, restorable from the file manager. Takes the same arguments as <code class="command-code">frobulator.delete</code>. Warns when an item doesn't exist and reports an error when the trash fails.</p>
 						<pre class="command-example"><code class="command-example-code">frobulator.trash "${temporary_directory}" "old-file.tmp"</code></pre>
 
 						<pre class="command-example"><code class="command-example-code">list=( adb fastboot )
-frobulator.trash "${directory_android}" "${list[@]}"</code></pre>
+frobulator.trash "${directory_android}" list</code></pre>
 					</div>
 				</article>
 
@@ -1500,7 +1513,7 @@ frobulator.escalate</code></pre>
 			<p class="copyright-paragraph">Linux is a registered trademark of Linus Torvalds, who does not sponsor, authorize or endorse this project.</p>
 			<div class="authorship">
 				<a class="avatar" href="https://nathaneltitane.com" aria-label="N Λ T H Λ N E L"><img class="avatar-image" src="resources/avatar/avatar-bird.png" alt="" width="64" height="64"></a>
-				<p class="authorship-paragraph">Version // 2026-12-26-1326<br class="authorship-break">2026 - <a class="authorship-link" href="https://github.com/nathaneltitane">N Λ T H Λ N E L</a> - <a class="authorship-link" href="https://www.linkedin.com/in/nathaneltitane">LinkedIn</a> - <a class="authorship-link" href="https://github.com/nathaneltitane/frobulator/issues">Submit bug reports or feature requests</a></p>
+				<p class="authorship-paragraph">Version // 2026-12-26-1348<br class="authorship-break">2026 - <a class="authorship-link" href="https://github.com/nathaneltitane">N Λ T H Λ N E L</a> - <a class="authorship-link" href="https://www.linkedin.com/in/nathaneltitane">LinkedIn</a> - <a class="authorship-link" href="https://github.com/nathaneltitane/frobulator/issues">Submit bug reports or feature requests</a></p>
 			</div>
 		</div>
 

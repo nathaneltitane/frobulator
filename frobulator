@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-26-1326"
+update="2026-12-26-1348"
 
 version="${update}"
 
@@ -4477,6 +4477,32 @@ frobulator.track () {
 	return "${status_track}"
 }
 
+# items ────────────────────────────────────────────────────────────────────────
+
+# use inside a function to read its item arguments into frobulator_items
+# a single argument naming an indexed array stands for the items of that array:
+# list=( adb fastboot ) ; frobulator.delete "${directory_android}" list
+
+# usage:      frobulator.items "[item]" ... | "[array]"
+
+frobulator.items () {
+
+	local reference_items
+
+	frobulator_items=()
+
+	# array named by the only argument
+
+	if [ "${#}" -eq 1 ] && [[ "$(declare -p "${1}" 2> "${sink}")" == "declare -a"* ]]
+	then
+		reference_items="${1}[@]"
+
+		frobulator_items=("${!reference_items}")
+	else
+		frobulator_items=("${@}")
+	fi
+}
+
 # result ───────────────────────────────────────────────────────────────────────
 
 # frobulator.result
@@ -4760,7 +4786,9 @@ frobulator.permissions () {
 		return 1
 	fi
 
-	local -a list=("${@}")
+	frobulator.items "${@}"
+
+	local -a list=("${frobulator_items[@]}")
 
 	for target in "${list[@]}"
 	do
@@ -4900,30 +4928,14 @@ frobulator.directory () {
 			directory_item="${1}"
 		fi
 
-		list=()
-
-		list+=("${directory_item}")
-	fi
-
-	if [ "${#}" -ge 2 ]
-	then
+		frobulator.items "${directory_item}"
+	else
 		path="${1}"
 
-		if [[ "${#list[@]}" -gt 0 ]]
-		then
-			# ${2} - array
-
-			list=("${@:2}")
-		else
-			directory_item="${2}"
-
-			list=()
-
-			list+=("${directory_item}")
-		fi
-
-		shift
+		frobulator.items "${@:2}"
 	fi
+
+	list=("${frobulator_items[@]}")
 
 	for directory in "${list[@]}"
 	do
@@ -4972,26 +4984,14 @@ frobulator.write () {
 	local file
 	local file_prepend
 
+	# ${3} - item in ${PWD}, or ${3} - path and ${4} onward - items
+
 	if [ "${#}" -eq 3 ]
 	then
 		path="${PWD}"
 
-		if [[ "${#list[@]}" -gt 0 ]]
-		then
-			# ${3} - array
-
-			list=("${@:3}")
-		else
-			file="${3}"
-
-			list=()
-
-			list+=("${file}")
-		fi
-	fi
-
-	if [ "${#}" -eq 4 ]
-	then
+		frobulator.items "${3}"
+	else
 		path="${3}"
 
 		if [ -z "${path}" ]
@@ -4999,19 +4999,10 @@ frobulator.write () {
 			path="${PWD}"
 		fi
 
-		if [[ "${#list[@]}" -gt 0 ]]
-		then
-			# ${4} - array
-
-			list=("${@:4}")
-		else
-			file="${4}"
-
-			list=()
-
-			list+=("${file}")
-		fi
+		frobulator.items "${@:4}"
 	fi
+
+	list=("${frobulator_items[@]}")
 
 	if [ ! -d "${path}" ]
 	then
@@ -5077,41 +5068,20 @@ frobulator.file () {
 	local path
 	local file
 
+	# ${1} - item in ${PWD}, or ${1} - path and ${2} onward - items
+
 	if [ "${#}" -eq 1 ]
 	then
 		path="${PWD}"
 
-		if [[ "${#list[@]}" -gt 0 ]]
-		then
-			# ${1} - array
-
-			list=("${@:1}")
-		else
-			file="${1}"
-
-			list=()
-
-			list+=("${file}")
-		fi
-	fi
-
-	if [ "${#}" -eq 2 ]
-	then
+		frobulator.items "${1}"
+	else
 		path="${1}"
 
-		if [[ "${#list[@]}" -gt 0 ]]
-		then
-			# ${2} - array
-
-			list=("${@:2}")
-		else
-			file="${2}"
-
-			list=()
-
-			list+=("${file}")
-		fi
+		frobulator.items "${@:2}"
 	fi
+
+	list=("${frobulator_items[@]}")
 
 	if [ ! -d "${path}" ]
 	then
@@ -5164,43 +5134,20 @@ frobulator.keep () {
 	local item
 	local keep
 
+	# ${1} - item in ${PWD}, or ${1} - path and ${2} onward - items
+
 	if [ "${#}" -eq 1 ]
 	then
 		path="${PWD}"
 
-		if [[ "${#list[@]}" -gt 0 ]]
-		then
-			# ${1} - array
-
-			list=("${@:1}")
-		else
-			file="${1}"
-
-			list=()
-
-			list+=("${file}")
-		fi
-	fi
-
-	if [ "${#}" -ge 2 ]
-	then
+		frobulator.items "${1}"
+	else
 		path="${1}"
 
-		if [[ "${#list[@]}" -gt 0 ]]
-		then
-			# ${2} - array
-
-			list=("${@:2}")
-		else
-			file="${2}"
-
-			list=()
-
-			list+=("${file}")
-		fi
-
-		shift
+		frobulator.items "${@:2}"
 	fi
+
+	list=("${frobulator_items[@]}")
 
 	if [ -d "${path}" ]
 	then
@@ -5262,41 +5209,20 @@ frobulator.delete () {
 	local path
 	local item
 
+	# ${1} - item in ${PWD}, or ${1} - path and ${2} onward - items
+
 	if [ "${#}" -eq 1 ]
 	then
 		path="${PWD}"
 
-		if [[ "${#list[@]}" -gt 0 ]]
-		then
-			# ${1} - array
-
-			list=("${@:1}")
-		else
-			item="${1}"
-
-			list=()
-
-			list+=("${item}")
-		fi
-	fi
-
-	if [ "${#}" -eq 2 ]
-	then
+		frobulator.items "${1}"
+	else
 		path="${1}"
 
-		if [[ "${#list[@]}" -gt 0 ]]
-		then
-			# ${2} - array
-
-			list=("${@:2}")
-		else
-			item="${2}"
-
-			list=()
-
-			list+=("${item}")
-		fi
+		frobulator.items "${@:2}"
 	fi
+
+	list=("${frobulator_items[@]}")
 
 	for item in "${list[@]}"
 	do
@@ -5331,7 +5257,7 @@ frobulator.delete () {
 # use to select file(s) for the trash from argument or array list
 # moves selected file in directory to the trash, restorable from the file manager
 
-# usage:      frobulator.trash "[path]" "[file]" | "${array[@]}"
+# usage:      frobulator.trash "[path]" "[file]" | "[array]"
 
 frobulator.trash () {
 
@@ -5340,18 +5266,20 @@ frobulator.trash () {
 	local path
 	local item
 
-	# ${1} - item in ${PWD}, or ${1} - path and ${2} onward - item or array items
+	# ${1} - item in ${PWD}, or ${1} - path and ${2} onward - items
 
 	if [ "${#}" -eq 1 ]
 	then
 		path="${PWD}"
 
-		list=("${1}")
+		frobulator.items "${1}"
 	else
 		path="${1}"
 
-		list=("${@:2}")
+		frobulator.items "${@:2}"
 	fi
+
+	list=("${frobulator_items[@]}")
 
 	for item in "${list[@]}"
 	do
@@ -5395,18 +5323,11 @@ frobulator.copy () {
 
 	local file
 
-	if [[ "${#list[@]}" -gt 0 ]]
-	then
-		# ${3} - array
+	# ${3} onward - items
 
-		list=("${@:3}")
-	else
-		file="${3}"
+	frobulator.items "${@:3}"
 
-		list=()
-
-		list+=("${file}")
-	fi
+	list=("${frobulator_items[@]}")
 
 	if [ ! -d "${target}" ]
 	then
@@ -5445,18 +5366,11 @@ frobulator.move () {
 
 	local file
 
-	if [[ "${#list[@]}" -gt 0 ]]
-	then
-		# ${3} - array
+	# ${3} onward - items
 
-		list=("${@:3}")
-	else
-		file="${3}"
+	frobulator.items "${@:3}"
 
-		list=()
-
-		list+=("${file}")
-	fi
+	list=("${frobulator_items[@]}")
 
 	if [ ! -d "${target}" ]
 	then
@@ -5508,6 +5422,7 @@ frobulator.link () {
 	local item
 	local link
 	local type
+	local items_named=false
 
 	# validation
 
@@ -5534,9 +5449,18 @@ frobulator.link () {
 		frobulator.track || return 1
 	fi
 
+	# ${3} onward - items, a single array name links every item of the array
+
+	frobulator.items "${@:3}"
+
+	if [ "${#}" -eq 3 ] && [[ "${#frobulator_items[@]}" -ne 1 || "${frobulator_items[0]}" != "${3}" ]]
+	then
+		items_named=true
+	fi
+
 	# link single item
 
-	if [ "${#}" -eq 3 ]
+	if [ "${#}" -eq 3 ] && [ "${items_named}" = false ]
 	then
 		item="${3}"
 		link="${3}"
@@ -5604,9 +5528,9 @@ frobulator.link () {
 
 	# link array
 
-	if [ "${#}" -gt 4 ]
+	if [ "${#}" -gt 4 ] || [ "${items_named}" = true ]
 	then
-		list=("${@:3}")
+		list=("${frobulator_items[@]}")
 
 		for item in "${list[@]}"
 		do
@@ -6183,7 +6107,10 @@ frobulator.download () {
 		# items from the url into the directory
 
 		directory_download="${2}"
-		list_download=("${@:3}")
+
+		frobulator.items "${@:3}"
+
+		list_download=("${frobulator_items[@]}")
 
 		for item_download in "${list_download[@]}"
 		do
@@ -6324,8 +6251,14 @@ frobulator.upload () {
 	local file_upload_response
 	local code_upload
 
-	local -a list_upload=("${@:3}")
+	local -a list_upload=()
 	local -a command_upload=()
+
+	# ${3} onward - payloads
+
+	frobulator.items "${@:3}"
+
+	list_upload=("${frobulator_items[@]}")
 
 	# validation
 
@@ -6720,7 +6653,9 @@ frobulator.input () {
 	local label
 	local input
 
-	list=("${@}")
+	frobulator.items "${@}"
+
+	list=("${frobulator_items[@]}")
 
 	for prompt in "${list[@]}"
 	do
@@ -6980,18 +6915,9 @@ frobulator.hold () {
 
 	export DEBIAN_FRONTEND=noninteractive
 
-	if [[ "${#list[@]}" -gt 0 ]]
-	then
-		# ${1} - array
+	frobulator.items "${@}"
 
-		list=("${@:1}")
-	else
-		package="${1}"
-
-		list=()
-
-		list+=("${package}")
-	fi
+	list=("${frobulator_items[@]}")
 
 	frobulator.inf "Holding package(s)"
 
@@ -7027,18 +6953,9 @@ frobulator.release () {
 
 	export DEBIAN_FRONTEND=noninteractive
 
-	if [[ "${#list[@]}" -gt 0 ]]
-	then
-		# ${1} - array
+	frobulator.items "${@}"
 
-		list=("${@:1}")
-	else
-		package="${1}"
-
-		list=()
-
-		list+=("${package}")
-	fi
+	list=("${frobulator_items[@]}")
 
 	frobulator.inf "Releasing package(s)"
 
@@ -7096,18 +7013,9 @@ frobulator.failsafe () {
 
 	export DEBIAN_FRONTEND=noninteractive
 
-	if [[ "${#list[@]}" -gt 0 ]]
-	then
-		# ${1} - array
+	frobulator.items "${@}"
 
-		list=("${@:1}")
-	else
-		package="${1}"
-
-		list=()
-
-		list+=("${package}")
-	fi
+	list=("${frobulator_items[@]}")
 
 	frobulator.background process "Please wait" -- failsafe_intent
 
@@ -7155,18 +7063,9 @@ frobulator.install () {
 
 	export DEBIAN_FRONTEND=noninteractive
 
-	if [[ "${#list[@]}" -gt 0 ]]
-	then
-		# ${1} - array
+	frobulator.items "${@}"
 
-		list=("${@:1}")
-	else
-		package="${1}"
-
-		list=()
-
-		list+=("${package}")
-	fi
+	list=("${frobulator_items[@]}")
 
 	# package names quoted - one header line
 
@@ -7244,7 +7143,9 @@ frobulator.require () {
 	local command_query
 	local directory_system_binary
 
-	local -a list_requirements=("${@}")
+	frobulator.items "${@}"
+
+	local -a list_requirements=("${frobulator_items[@]}")
 	local -a filter_query=()
 	local -a list_install=()
 
@@ -7484,18 +7385,9 @@ frobulator.reinstall () {
 
 	export DEBIAN_FRONTEND=noninteractive
 
-	if [[ "${#list[@]}" -gt 0 ]]
-	then
-		# ${1} - array
+	frobulator.items "${@}"
 
-		list=("${@:1}")
-	else
-		package="${1}"
-
-		list=()
-
-		list+=("${package}")
-	fi
+	list=("${frobulator_items[@]}")
 
 	frobulator.inf "Reinstalling package(s)"
 
@@ -7576,18 +7468,9 @@ frobulator.purge () {
 
 	export DEBIAN_FRONTEND=noninteractive
 
-	if [[ "${#list[@]}" -gt 0 ]]
-	then
-		# ${1} - array
+	frobulator.items "${@}"
 
-		list=("${@:1}")
-	else
-		package="${1}"
-
-		list=()
-
-		list+=("${package}")
-	fi
+	list=("${frobulator_items[@]}")
 
 	frobulator.inf "Purging selected package(s)"
 
@@ -7829,18 +7712,9 @@ frobulator.assess () {
 	local user_current
 	local status_package
 
-	if [[ "${#list[@]}" -gt 0 ]]
-	then
-		# ${1} - array
+	frobulator.items "${@}"
 
-		list=("${@:1}")
-	else
-		command="${1}"
-
-		list=()
-
-		list+=("${command}")
-	fi
+	list=("${frobulator_items[@]}")
 
 	user_current="$(id -u -n)"
 

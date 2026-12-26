@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-19-1105"
+update="2026-12-26-1326"
 
 version="${update}"
 
@@ -5316,6 +5316,61 @@ frobulator.delete () {
 		rm --recursive --force "${path}/${item}"
 
 		frobulator.track
+	done
+
+	# unset array
+
+	list=()
+
+	return "${status}"
+
+}
+
+# trash ────────────────────────────────────────────────────────────────────────
+
+# use to select file(s) for the trash from argument or array list
+# moves selected file in directory to the trash, restorable from the file manager
+
+# usage:      frobulator.trash "[path]" "[file]" | "${array[@]}"
+
+frobulator.trash () {
+
+	local status=0
+
+	local path
+	local item
+
+	# ${1} - item in ${PWD}, or ${1} - path and ${2} onward - item or array items
+
+	if [ "${#}" -eq 1 ]
+	then
+		path="${PWD}"
+
+		list=("${1}")
+	else
+		path="${1}"
+
+		list=("${@:2}")
+	fi
+
+	for item in "${list[@]}"
+	do
+		# count broken links as present
+
+		if [ ! -e "${path}/${item}" ] && [ ! -L "${path}/${item}" ]
+		then
+			frobulator.wrn "Nothing to trash" "[ ${path}/${item} ]"
+
+			continue
+		fi
+
+		frobulator.rem "Trashing" "[ ${item} ]"
+
+		# move file to the trash
+
+		gio trash -- "${path}/${item}"
+
+		frobulator.track || frobulator.err "Trash failed" "[ ${path}/${item} ]"
 	done
 
 	# unset array

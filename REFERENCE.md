@@ -580,6 +580,19 @@ list=( adb fastboot )
 frobulator.delete "${directory_android}" list
 ```
 
+### frobulator.trash
+
+Moves selected item(s) from a directory to the trash with `gio trash`, restorable from the file manager. A single argument is an item in `${PWD}`; otherwise the first argument is the base path and the rest are items. Warns when an item doesn't exist and reports an error when the trash fails.
+
+```bash
+frobulator.trash "${temporary_directory}" "old-file.tmp"
+```
+
+```bash
+list=( adb fastboot )
+frobulator.trash "${directory_android}" "${list[@]}"
+```
+
 ### frobulator.copy
 
 Recursively copies file(s)/directories: `frobulator.copy "[source]" "[target]" "[file]" | "[array]"`. Creates `target` if missing.
@@ -1081,6 +1094,7 @@ frobulator.write
 frobulator.file
 frobulator.keep
 frobulator.delete
+frobulator.trash
 frobulator.copy
 frobulator.move
 frobulator.link

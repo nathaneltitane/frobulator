@@ -15,7 +15,7 @@ Frobulator is a shell parser and scripting function library. Source it at the to
 - **Prompts and input.** Question, input, user and return prompts, lettered and numbered steps, masked password input and labelled value capture.
 - **Progress feedback.** Tickers, activity bars, countdowns and typed text, with background jobs that never print shell job notices.
 - **Checkpoints.** Status tracking that halts, fails or carries on, logs failures and skips completed steps on the next run.
-- **Files and network.** Directory, write, copy, move, link and delete helpers with ownership kept, plus downloads and uploads reported by HTTP status.
+- **Files and network.** Directory, write, copy, move, link, delete and trash helpers with ownership kept, plus downloads and uploads reported by HTTP status.
 - **Packages.** One set of install, require, hold, purge and update commands for apt on Debian and Ubuntu, and dnf on Fedora.
 - **Privileges.** Escalation through sudo that keeps the original arguments, systemd service control and readable permission scopes.
 - **Archives.** Create and extract tar, gzip, bzip2, zip, 7z and rar archives, with the needed tool installed on demand.

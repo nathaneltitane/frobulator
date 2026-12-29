@@ -733,6 +733,7 @@ frobulator.silence log "apt-get install --assume-yes curl"
 Runs a command in the background without the shell's job notices — no `[1] 12345` when it starts and no `[1]+ Done` when it ends, even in an interactive shell where a bash function calls it. Job control is switched off while the command runs and restored afterwards; only the job start notice goes to the null sink, so the command's own errors still reach the terminal. The command is given as separate arguments after `--`, so paths and patterns pass through untouched.
 
 - With an action (and optional detail) before `--`, it shows a `frobulator.progress` ticker until the command ends and returns the command's exit status. The command's stdout goes to the null sink, since the ticker owns the line.
+- Ctrl+C during the ticker stops the command as well, restores job control and the caller's own `INT` trap, then passes the interrupt on, so the calling function or script stops too.
 - With nothing before `--`, the command is left running detached and its process identifier is stored in `frobulator_return`. Its output is left as is; redirect the whole call to silence it.
 
 Options, in this order, before the action:

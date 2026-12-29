@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-26-1348"
+update="2026-12-29-1252"
 
 version="${update}"
 
@@ -6453,6 +6453,7 @@ frobulator.silence () {
 # quiet: command errors sent to the null sink as well
 # process: frobulator.process ticker - free text - instead of the frobulator.progress action verb
 # output: command output written to the given file instead of the null sink - read it once the ticker ends
+# ctrl+c with a ticker: command stopped as well - ticker ends with it - interrupt then passed on to the caller
 # job control restored afterwards when the shell had it on
 
 # usage:      frobulator.background [quiet] [process] [output "[file]"] [action] "[detail]" -- [command] [arguments]
@@ -6470,9 +6471,11 @@ frobulator.background () {
 
 	local state_monitor="off"
 	local state_quiet="false"
+	local state_interrupt="false"
 	local type_ticker="progress"
 	local file_output="${sink}"
 	local id_process
+	local trap_interrupt
 
 	local -a list_action=()
 
@@ -6533,15 +6536,37 @@ frobulator.background () {
 
 	set +m
 
+	# interrupt noted while the ticker runs - caller's own handler put back afterwards
+
+	if [ "${#list_action[@]}" -gt 0 ]
+	then
+		trap_interrupt="$(trap -p INT)"
+
+		trap 'state_interrupt="true"' INT
+	fi
+
 	# start notice to the sink - command errors through descriptor 3 to the terminal unless quiet
+	# background commands ignore ctrl+c without job control - default handling put back for ticker commands
 
 	if [ "${#list_action[@]}" -gt 0 ] && [ "${state_quiet}" = "true" ]
 	then
-		{ "${@}" > "${file_output}" 2> "${sink}" & } 2> "${sink}"
+		{
+			{
+				trap - INT QUIT
+
+				"${@}" > "${file_output}" 2> "${sink}"
+			} &
+		} 2> "${sink}"
 
 	elif [ "${#list_action[@]}" -gt 0 ]
 	then
-		{ "${@}" > "${file_output}" 2>&3 & } 3>&2 2> "${sink}"
+		{
+			{
+				trap - INT QUIT
+
+				"${@}" > "${file_output}" 2>&3
+			} &
+		} 3>&2 2> "${sink}"
 
 	elif [ "${state_quiet}" = "true" ]
 	then
@@ -6559,6 +6584,10 @@ frobulator.background () {
 		"frobulator.${type_ticker}" "${list_action[@]}"
 
 		status="${?}"
+
+		trap - INT
+
+		eval "${trap_interrupt}"
 	else
 		# detached - no done notice later - not waited for
 
@@ -6568,6 +6597,13 @@ frobulator.background () {
 	if [ "${state_monitor}" = "on" ]
 	then
 		set -m
+	fi
+
+	# interrupt passed on - calling function or script stops as well
+
+	if [ "${state_interrupt}" = "true" ]
+	then
+		kill -INT "${BASHPID}"
 	fi
 
 	return "${status}"

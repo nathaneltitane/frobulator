@@ -49,7 +49,7 @@
 					"description": "Frobulator is a shell parser and scripting function library for Bash: colorized line markers, prompts, progress, checkpoints, file, network and apt or dnf package helpers in one sourced file.",
 					"applicationCategory": "DeveloperApplication",
 					"operatingSystem": "Linux, Android",
-					"softwareVersion": "2026-12-26-1348",
+					"softwareVersion": "2026-12-29-1252",
 					"license": "https://www.gnu.org/licenses/gpl-3.0.html",
 					"downloadUrl": "https://github.com/nathaneltitane/frobulator",
 					"image": "https://frobulator.app/resources/social/social.png",
@@ -1258,7 +1258,7 @@ frobulator.silence log "apt-get install --assume-yes curl"</code></pre>
 					<div class="command-body">
 						<div class="command-head"><h3 class="command-title">frobulator.background</h3><span class="command-meta">Wrappers</span></div>
 						<p class="command-paragraph">Runs a command in the background without the shell's job notices — no <code class="command-code">[1] 12345</code> when it starts and no <code class="command-code">[1]+ Done</code> when it ends, even in an interactive shell where a bash function calls it. Job control is switched off while the command runs and restored afterwards; only the job start notice goes to the null sink, so the command's own errors still reach the terminal. The command is given as separate arguments after <code class="command-code">--</code>, so paths and patterns pass through untouched.</p>
-						<ul class="command-items"><li class="command-item">With an action (and optional detail) before <code class="command-code">--</code>, it shows a <code class="command-code">frobulator.progress</code> ticker until the command ends and returns the command's exit status. The command's stdout goes to the null sink, since the ticker owns the line.</li><li class="command-item">With nothing before <code class="command-code">--</code>, the command is left running detached and its process identifier is stored in <code class="command-code">frobulator_return</code>. Its output is left as is; redirect the whole call to silence it.</li></ul>
+						<ul class="command-items"><li class="command-item">With an action (and optional detail) before <code class="command-code">--</code>, it shows a <code class="command-code">frobulator.progress</code> ticker until the command ends and returns the command's exit status. The command's stdout goes to the null sink, since the ticker owns the line.</li><li class="command-item">Ctrl+C during the ticker stops the command as well, restores job control and the caller's own <code class="command-code">INT</code> trap, then passes the interrupt on, so the calling function or script stops too.</li><li class="command-item">With nothing before <code class="command-code">--</code>, the command is left running detached and its process identifier is stored in <code class="command-code">frobulator_return</code>. Its output is left as is; redirect the whole call to silence it.</li></ul>
 						<p class="command-paragraph">Options, in this order, before the action:</p>
 						<ul class="command-items"><li class="command-item"><code class="command-code">quiet</code> — the command's errors go to the null sink as well.</li><li class="command-item"><code class="command-code">process</code> — use the <code class="command-code">frobulator.process</code> ticker with free text instead of the <code class="command-code">frobulator.progress</code> action verb.</li><li class="command-item"><code class="command-code">output "[file]"</code> — write the command's stdout to that file instead of the null sink, to read once the ticker ends.</li></ul>
 
@@ -1513,7 +1513,7 @@ frobulator.escalate</code></pre>
 			<p class="copyright-paragraph">Linux is a registered trademark of Linus Torvalds, who does not sponsor, authorize or endorse this project.</p>
 			<div class="authorship">
 				<a class="avatar" href="https://nathaneltitane.com" aria-label="N Λ T H Λ N E L"><img class="avatar-image" src="resources/avatar/avatar-bird.png" alt="" width="64" height="64"></a>
-				<p class="authorship-paragraph">Version // 2026-12-26-1348<br class="authorship-break">2026 - <a class="authorship-link" href="https://github.com/nathaneltitane">N Λ T H Λ N E L</a> - <a class="authorship-link" href="https://www.linkedin.com/in/nathaneltitane">LinkedIn</a> - <a class="authorship-link" href="https://github.com/nathaneltitane/frobulator/issues">Submit bug reports or feature requests</a></p>
+				<p class="authorship-paragraph">Version // 2026-12-29-1252<br class="authorship-break">2026 - <a class="authorship-link" href="https://github.com/nathaneltitane">N Λ T H Λ N E L</a> - <a class="authorship-link" href="https://www.linkedin.com/in/nathaneltitane">LinkedIn</a> - <a class="authorship-link" href="https://github.com/nathaneltitane/frobulator/issues">Submit bug reports or feature requests</a></p>
 			</div>
 		</div>
 

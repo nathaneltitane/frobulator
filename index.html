@@ -49,7 +49,7 @@
 					"description": "Frobulator is a shell parser and scripting function library for Bash: colorized line markers, prompts, progress, checkpoints, file, network and apt or dnf package helpers in one sourced file.",
 					"applicationCategory": "DeveloperApplication",
 					"operatingSystem": "Linux, Android",
-					"softwareVersion": "2026-12-29-1252",
+					"softwareVersion": "2026-12-29-1319",
 					"license": "https://www.gnu.org/licenses/gpl-3.0.html",
 					"downloadUrl": "https://github.com/nathaneltitane/frobulator",
 					"image": "https://frobulator.app/resources/social/social.png",
@@ -543,7 +543,7 @@ frobulator.permissions private readonly "${HOME}/.ssh/id_ed25519"</code></pre>
 				<h2 class="section-title">FUNCTIONS // EVERY COMMAND AND EXAMPLE</h2>
 			</header>
 
-			<p class="lead">All 115 Frobulator functions with their arguments and examples. Search them, or pick a group.</p>
+			<p class="lead">All 116 Frobulator functions with their arguments and examples. Search them, or pick a group.</p>
 
 			<div class="search-tools">
 				<input id="search" class="search-input" type="search" placeholder="Search functions" aria-label="Search functions">
@@ -937,12 +937,20 @@ frobulator.read reply</code></pre>
 					</div>
 				</article>
 
+				<article class="command" id="function-stop" data-group="Progress">
+					<div class="command-body">
+						<div class="command-head"><h3 class="command-title">frobulator.stop</h3><span class="command-meta">Progress</span></div>
+						<p class="command-paragraph">Stops a background process and everything it started, given its process identifier. Returns the status of the signal sent to the process itself.</p>
+						<pre class="command-example"><code class="command-example-code">frobulator.stop "${id_process}"</code></pre>
+					</div>
+				</article>
+
 				<article class="command" id="function-process" data-group="Progress">
 					<div class="command-body">
 						<div class="command-head"><h3 class="command-title">frobulator.process</h3><span class="command-meta">Progress</span></div>
 						<p class="command-paragraph">Waits on the most recently backgrounded process (<code class="command-code">${!}</code>), animating a simple <code class="command-code">/\</code> ticker beside a message until it exits, then returns that process's exit status.</p>
 						<pre class="command-example"><code class="command-example-code">frobulator.background process "Updating package index" -- apt-get update</code></pre>
-						<p class="command-paragraph">Called directly, it follows the job started just before it: <code class="command-code">apt-get update &amp;</code> then <code class="command-code">frobulator.process "Updating package index"</code> — <code class="command-code">frobulator.background</code> does both without the shell's job notices.</p>
+						<p class="command-paragraph">Called directly, it follows the job started just before it: <code class="command-code">apt-get update &amp;</code> then <code class="command-code">frobulator.process "Updating package index"</code> — <code class="command-code">frobulator.background</code> does both without the shell's job notices. Ctrl+C stops that job as well, then passes the interrupt on to the caller.</p>
 					</div>
 				</article>
 
@@ -951,14 +959,14 @@ frobulator.read reply</code></pre>
 						<div class="command-head"><h3 class="command-title">frobulator.progress</h3><span class="command-meta">Progress</span></div>
 						<p class="command-paragraph">Same as <code class="command-code">frobulator.process</code>, but generates its message via <code class="command-code">frobulator.action</code> (so the first argument is a bare verb, not a pre-built message) and animates a smoother <code class="command-code">⎺⎻⎼⎽⎼⎻</code> ticker.</p>
 						<pre class="command-example"><code class="command-example-code">frobulator.background download "[ ${file} ]" -- curl -L "${url}" -o "${file}"</code></pre>
-						<p class="command-paragraph">Called directly, it follows the job started just before it: <code class="command-code">curl … &amp;</code> then <code class="command-code">frobulator.progress "download" "[ ${file} ]"</code> — <code class="command-code">frobulator.background</code> does both without the shell's job notices.</p>
+						<p class="command-paragraph">Called directly, it follows the job started just before it: <code class="command-code">curl … &amp;</code> then <code class="command-code">frobulator.progress "download" "[ ${file} ]"</code> — <code class="command-code">frobulator.background</code> does both without the shell's job notices. Ctrl+C stops that job as well, then passes the interrupt on to the caller.</p>
 					</div>
 				</article>
 
 				<article class="command" id="function-bar" data-group="Progress">
 					<div class="command-body">
 						<div class="command-head"><h3 class="command-title">frobulator.bar</h3><span class="command-meta">Progress</span></div>
-						<p class="command-paragraph">Runs a command (via <code class="command-code">"${SHELL}" -c</code>) with a simulated activity bar — progress accelerates early, slows near 90%, and only reaches 100% once the process actually exits. Not a true byte-accurate progress meter.</p>
+						<p class="command-paragraph">Runs a command (via <code class="command-code">"${SHELL}" -c</code>) with a simulated activity bar — progress accelerates early, slows near 90%, and only reaches 100% once the process actually exits. Not a true byte-accurate progress meter. Ctrl+C stops the command as well, then passes the interrupt on to the caller.</p>
 
 						<pre class="command-example"><code class="command-example-code">frobulator.bar sleep 5
 frobulator.bar apt-get update
@@ -1513,7 +1521,7 @@ frobulator.escalate</code></pre>
 			<p class="copyright-paragraph">Linux is a registered trademark of Linus Torvalds, who does not sponsor, authorize or endorse this project.</p>
 			<div class="authorship">
 				<a class="avatar" href="https://nathaneltitane.com" aria-label="N Λ T H Λ N E L"><img class="avatar-image" src="resources/avatar/avatar-bird.png" alt="" width="64" height="64"></a>
-				<p class="authorship-paragraph">Version // 2026-12-29-1252<br class="authorship-break">2026 - <a class="authorship-link" href="https://github.com/nathaneltitane">N Λ T H Λ N E L</a> - <a class="authorship-link" href="https://www.linkedin.com/in/nathaneltitane">LinkedIn</a> - <a class="authorship-link" href="https://github.com/nathaneltitane/frobulator/issues">Submit bug reports or feature requests</a></p>
+				<p class="authorship-paragraph">Version // 2026-12-29-1319<br class="authorship-break">2026 - <a class="authorship-link" href="https://github.com/nathaneltitane">N Λ T H Λ N E L</a> - <a class="authorship-link" href="https://www.linkedin.com/in/nathaneltitane">LinkedIn</a> - <a class="authorship-link" href="https://github.com/nathaneltitane/frobulator/issues">Submit bug reports or feature requests</a></p>
 			</div>
 		</div>
 

@@ -380,6 +380,14 @@ Generates a randomly colored, grammatically conjugated action prompt from a verb
 frobulator.action "download" "[ ${file} ]"
 ```
 
+### frobulator.stop
+
+Stops a background process and everything it started, given its process identifier. Returns the status of the signal sent to the process itself.
+
+```bash
+frobulator.stop "${id_process}"
+```
+
 ### frobulator.process
 
 Waits on the most recently backgrounded process (`${!}`), animating a simple `/\` ticker beside a message until it exits, then returns that process's exit status.
@@ -388,7 +396,7 @@ Waits on the most recently backgrounded process (`${!}`), animating a simple `/\
 frobulator.background process "Updating package index" -- apt-get update
 ```
 
-Called directly, it follows the job started just before it: `apt-get update &` then `frobulator.process "Updating package index"` — `frobulator.background` does both without the shell's job notices.
+Called directly, it follows the job started just before it: `apt-get update &` then `frobulator.process "Updating package index"` — `frobulator.background` does both without the shell's job notices. Ctrl+C stops that job as well, then passes the interrupt on to the caller.
 
 ### frobulator.progress
 
@@ -398,11 +406,11 @@ Same as `frobulator.process`, but generates its message via `frobulator.action` 
 frobulator.background download "[ ${file} ]" -- curl -L "${url}" -o "${file}"
 ```
 
-Called directly, it follows the job started just before it: `curl … &` then `frobulator.progress "download" "[ ${file} ]"` — `frobulator.background` does both without the shell's job notices.
+Called directly, it follows the job started just before it: `curl … &` then `frobulator.progress "download" "[ ${file} ]"` — `frobulator.background` does both without the shell's job notices. Ctrl+C stops that job as well, then passes the interrupt on to the caller.
 
 ### frobulator.bar
 
-Runs a command (via `"${SHELL}" -c`) with a simulated activity bar — progress accelerates early, slows near 90%, and only reaches 100% once the process actually exits. Not a true byte-accurate progress meter.
+Runs a command (via `"${SHELL}" -c`) with a simulated activity bar — progress accelerates early, slows near 90%, and only reaches 100% once the process actually exits. Not a true byte-accurate progress meter. Ctrl+C stops the command as well, then passes the interrupt on to the caller.
 
 ```bash
 frobulator.bar sleep 5
@@ -1091,6 +1099,7 @@ frobulator.timeout
 frobulator.clear
 frobulator.countdown
 frobulator.action
+frobulator.stop
 frobulator.process
 frobulator.progress
 frobulator.bar

@@ -10,7 +10,7 @@
 
 # read as text by bootstrap
 
-update="2026-12-29-1252"
+update="2026-12-29-1319"
 
 version="${update}"
 
@@ -3476,6 +3476,44 @@ frobulator.action () {
 
 }
 
+# stop ─────────────────────────────────────────────────────────────────────────
+
+# use to stop a background process and everything it started
+# background commands ignore ctrl+c without job control - terminate signal used instead
+
+# usage:      frobulator.stop "[process identifier]"
+
+frobulator.stop () {
+
+	local status=0
+	local id_process="${1}"
+	local id_child
+
+	local -a list_children=()
+
+	if [[ ! "${id_process}" =~ ^[1-9][0-9]*$ ]]
+	then
+		frobulator.err "No process specified"
+
+		return 1
+	fi
+
+	# children listed first - parent stopped before them so it starts nothing new
+
+	mapfile -t list_children < <(pgrep --parent "${id_process}")
+
+	kill -TERM "${id_process}" 2> "${sink}"
+
+	status="${?}"
+
+	for id_child in "${list_children[@]}"
+	do
+		frobulator.stop "${id_child}"
+	done
+
+	return "${status}"
+}
+
 # process ──────────────────────────────────────────────────────────────────────
 
 # use as ticker line marker to mark process completion or progress
@@ -3498,12 +3536,32 @@ frobulator.process () {
 	local status
 	local prompt
 	local frame_ticker
+	local state_stop="false"
+	local state_monitor_stop="off"
+	local trap_stop
 
 	if [ -z "${PID}" ]
 	then
 		frobulator.err "No background process detected"
 
 		return 1
+	fi
+
+	# interrupt noted while the ticker runs - frobulator.background handles its own commands
+	# job control off meanwhile - ctrl+c reaches only the command in front otherwise
+
+	if [ "${PID}" != "${id_ticker}" ]
+	then
+		if [[ "${-}" == *m* ]]
+		then
+			state_monitor_stop="on"
+		fi
+
+		set +m
+
+		trap_stop="$(trap -p INT)"
+
+		trap 'state_stop="true"' INT
 	fi
 
 	frobulator.pmt "${@}"
@@ -3524,14 +3582,40 @@ frobulator.process () {
 		fi
 
 		sleep "${seconds}"
+
+		if [ "${state_stop}" = "true" ]
+		then
+			frobulator.stop "${PID}"
+
+			break
+		fi
 	done
 
-	wait "${PID}"
+	wait "${PID}" 2> "${sink}"
 
 	status="${?}"
 
 	echo
 	echo
+
+	if [ "${PID}" != "${id_ticker}" ]
+	then
+		trap - INT
+
+		eval "${trap_stop}"
+
+		if [ "${state_monitor_stop}" = "on" ]
+		then
+			set -m
+		fi
+	fi
+
+	# interrupt passed on - calling function or script stops as well
+
+	if [ "${state_stop}" = "true" ]
+	then
+		kill -INT "${BASHPID}"
+	fi
 
 	return "${status}"
 }
@@ -3560,12 +3644,32 @@ frobulator.progress () {
 	local frame_ticker
 	local prompt_progress
 	local color_progress
+	local state_stop="false"
+	local state_monitor_stop="off"
+	local trap_stop
 
 	if [ -z "${PID}" ]
 	then
 		frobulator.err "No background process detected"
 
 		return 1
+	fi
+
+	# interrupt noted while the ticker runs - frobulator.background handles its own commands
+	# job control off meanwhile - ctrl+c reaches only the command in front otherwise
+
+	if [ "${PID}" != "${id_ticker}" ]
+	then
+		if [[ "${-}" == *m* ]]
+		then
+			state_monitor_stop="on"
+		fi
+
+		set +m
+
+		trap_stop="$(trap -p INT)"
+
+		trap 'state_stop="true"' INT
 	fi
 
 	frobulator.action "${@}"
@@ -3584,14 +3688,40 @@ frobulator.progress () {
 		fi
 
 		sleep "${seconds}"
+
+		if [ "${state_stop}" = "true" ]
+		then
+			frobulator.stop "${PID}"
+
+			break
+		fi
 	done
 
-	wait "${PID}"
+	wait "${PID}" 2> "${sink}"
 
 	status="${?}"
 
 	echo
 	echo
+
+	if [ "${PID}" != "${id_ticker}" ]
+	then
+		trap - INT
+
+		eval "${trap_stop}"
+
+		if [ "${state_monitor_stop}" = "on" ]
+		then
+			set -m
+		fi
+	fi
+
+	# interrupt passed on - calling function or script stops as well
+
+	if [ "${state_stop}" = "true" ]
+	then
+		kill -INT "${BASHPID}"
+	fi
 
 	unset entry_color
 	unset prompt_progress
@@ -3633,6 +3763,9 @@ frobulator.bar () {
 	local line_progress_left
 	local line_progress
 	local label_progress
+	local state_monitor="off"
+	local state_interrupt="false"
+	local trap_interrupt
 
 	if [ $# -eq 0 ]
 	then
@@ -3668,7 +3801,28 @@ frobulator.bar () {
 
 	command=${@}
 
-	"${SHELL}" -c "${command}" >> "${sink}" 2>&1 &
+	# job control - off while the command runs
+
+	if [[ "${-}" == *m* ]]
+	then
+		state_monitor="on"
+	fi
+
+	set +m
+
+	# interrupt noted while the bar runs - caller's own handler put back afterwards
+
+	trap_interrupt="$(trap -p INT)"
+
+	trap 'state_interrupt="true"' INT
+
+	# background commands ignore ctrl+c without job control - default handling put back
+
+	{
+		trap - INT QUIT
+
+		"${SHELL}" -c "${command}"
+	} >> "${sink}" 2>&1 &
 
 	id_process=$!
 
@@ -3736,6 +3890,15 @@ frobulator.bar () {
 
 	status_process=$?
 
+	trap - INT
+
+	eval "${trap_interrupt}"
+
+	if [ "${state_monitor}" = "on" ]
+	then
+		set -m
+	fi
+
 	# force completion
 
 	percent_progress=100
@@ -3768,7 +3931,6 @@ frobulator.bar () {
 	unset command
 
 	unset id_process
-	unset status_process
 
 	unset seconds
 
@@ -3789,6 +3951,13 @@ frobulator.bar () {
 	unset line_progress
 
 	unset label_progress
+
+	# interrupt passed on - calling function or script stops as well
+
+	if [ "${state_interrupt}" = "true" ]
+	then
+		kill -INT "${BASHPID}"
+	fi
 
 	return ${status_process}
 
@@ -6475,6 +6644,7 @@ frobulator.background () {
 	local type_ticker="progress"
 	local file_output="${sink}"
 	local id_process
+	local id_ticker
 	local trap_interrupt
 
 	local -a list_action=()
@@ -6581,6 +6751,8 @@ frobulator.background () {
 
 	if [ "${#list_action[@]}" -gt 0 ]
 	then
+		id_ticker="${id_process}"
+
 		"frobulator.${type_ticker}" "${list_action[@]}"
 
 		status="${?}"
@@ -8609,6 +8781,9 @@ frobulator.critter () {
 	local animation="walk"
 	local motion_mouth=false
 	local loop_critter=false
+	local signal_critter=""
+	local trap_critter
+	local state_monitor="off"
 	local name_color="orange"
 	local delay_frame=15
 	local height_frame=7
@@ -8782,14 +8957,24 @@ frobulator.critter () {
 		;;
 	esac
 
-	# hidden cursor - restored below the critter on ctrl+c when looping
+	# signal noted while the critter moves - caller's own handlers put back afterwards
+	# job control off meanwhile - ctrl+c reaches only the command in front otherwise
+
+	if [[ "${-}" == *m* ]]
+	then
+		state_monitor="on"
+	fi
+
+	set +m
+
+	trap_critter="$(trap -p INT TERM)"
+
+	trap 'signal_critter="INT"' INT
+	trap 'signal_critter="TERM"' TERM
+
+	# hidden cursor - restored below the critter
 
 	printf '\e[?25l'
-
-	if [ "${loop_critter}" = true ]
-	then
-		trap "printf '\e[${height_frame}B\e[?25h\n'; exit 0" INT TERM
-	fi
 
 	while true
 	do
@@ -8848,6 +9033,13 @@ frobulator.critter () {
 				printf '\e[%sA' "${height_frame}"
 
 				sleep "${seconds}"
+
+				# out of the chunk, timeline and animation loops
+
+				if [ -n "${signal_critter}" ]
+				then
+					break 3
+				fi
 			done
 		done
 
@@ -8862,6 +9054,24 @@ frobulator.critter () {
 	printf '\e[%sB\e[?25h' "${height_frame}"
 
 	frobulator.brk "${height_frame}"
+
+	trap - INT TERM
+
+	eval "${trap_critter}"
+
+	if [ "${state_monitor}" = "on" ]
+	then
+		set -m
+	fi
+
+	# signal passed on - calling function or script stops as well
+
+	if [ -n "${signal_critter}" ]
+	then
+		echo
+
+		kill -"${signal_critter}" "${BASHPID}"
+	fi
 
 	return "${status}"
 }
